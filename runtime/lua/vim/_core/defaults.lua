@@ -980,9 +980,22 @@ end
 --- Default options
 do
   --- Default 'grepprg' to ripgrep if available.
-  if vim.fn.executable('rg') == 1 then
-    -- Use -uu to make ripgrep not check ignore files/skip dot-files
-    vim.o.grepprg = 'rg --vimgrep -uu '
-    vim.o.grepformat = '%f:%l:%c:%m'
+  --- Deferred to avoid slow executable() check on startup. #31855
+  do
+    local grepprg_defaults = {
+      ['grep -HIn $* /dev/null'] = true,
+      ['findstr /n $* nul'] = true,
+    }
+    vim.api.nvim_create_autocmd('CmdlineEnter', {
+      group = vim.api.nvim_create_augroup('nvim.grepprg', {}),
+      once = true,
+      callback = function()
+        if grepprg_defaults[vim.o.grepprg] and vim.fn.executable('rg') == 1 then
+          -- Use -uu to make ripgrep not check ignore files/skip dot-files
+          vim.o.grepprg = 'rg --vimgrep -uu '
+          vim.o.grepformat = '%f:%l:%c:%m'
+        end
+      end,
+    })
   end
 end

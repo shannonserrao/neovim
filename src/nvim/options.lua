@@ -3845,7 +3845,7 @@ local options = {
         This is a scanf-like string that uses the same format as the
         'errorformat' option: see |errorformat|.
 
-        If ripgrep ('grepprg') is available, this option defaults to `%f:%l:%c:%m`.
+        This option defaults to `%f:%l:%m,%f:%l%m,%f  %l%m`.
       ]=],
       full_name = 'grepformat',
       list = 'onecomma',
@@ -3876,9 +3876,16 @@ local options = {
         This option cannot be set from a |modeline| or in the |sandbox|, for
         security reasons.
         This option defaults to:
-        - `rg --vimgrep -uu ` if ripgrep is available (|:checkhealth|),
         - `grep -HIn $* /dev/null` on Unix,
         - `findstr /n $* nul` on Windows.
+        
+        Note: Previously, this option would automatically default to ripgrep
+        if available. To improve startup performance, this automatic detection
+        has been removed. Users who want ripgrep as their default grep program
+        should configure it manually in their init.vim or init.lua:
+          vim.o.grepprg = 'rg --vimgrep -uu '
+          vim.o.grepformat = '%f:%l:%c:%m'
+        
         Ripgrep can perform additional filtering such as using .gitignore rules
         and skipping hidden files. This is disabled by default (see the -u option)
         to more closely match the behaviour of standard grep.

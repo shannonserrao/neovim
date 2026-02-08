@@ -979,10 +979,8 @@ end
 
 --- Default options
 do
-  --- Default 'grepprg' to ripgrep if available.
-  if vim.fn.executable('rg') == 1 then
-    -- Use -uu to make ripgrep not check ignore files/skip dot-files
-    vim.o.grepprg = 'rg --vimgrep -uu '
-    vim.o.grepformat = '%f:%l:%c:%m'
-  end
+  --- Note: ripgrep ('grepprg') configuration removed to avoid startup performance penalty.
+  --- Users who want ripgrep as their default grep program should configure it manually:
+  --- vim.o.grepprg = 'rg --vimgrep -uu '
+  --- vim.o.grepformat = '%f:%l:%c:%m'
 end
